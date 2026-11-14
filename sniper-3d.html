@@ -1,0 +1,770 @@
+<title>Le Sniper en 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Exo+2:wght@400;600;800&display=swap">
+<style>
+/* Layout: écran de labo du futur ; la scène 3D sombre au centre comme une vitrine, les commandes dessous. Look unique, volontairement sombre pour faire briller les néons. */
+:root {
+  --bg: #070b14;
+  --panel: #0d1424;
+  --line: #1d2b47;
+  --text: #e8f1ff;
+  --muted: #8ea3c4;
+  --cyan: #38c8ff;
+  --blue: #2f7bff;
+  --white: #f5f7fa;
+  --f-display: "Orbitron", "Eurostile", "Arial Black", sans-serif;
+  --f-body: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--bg); color: var(--text); }
+body {
+  font-family: var(--f-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(47, 123, 255, .28), transparent 55%),
+    linear-gradient(rgba(56, 200, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 200, 255, .05) 1px, transparent 1px);
+  background-size: auto, 40px 40px, 40px 40px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-family: var(--f-display); font-size: .72rem; letter-spacing: .32em; text-transform: uppercase; color: var(--cyan); margin: 0; }
+h1 { font-family: var(--f-display); font-weight: 900; color: var(--white); font-size: clamp(1.9rem, 6vw, 3.2rem); line-height: 1.05; margin: 0; letter-spacing: .04em; text-wrap: balance; }
+h1 span { color: var(--cyan); text-shadow: 0 0 18px rgba(56, 200, 255, .7); }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
+.sub b { color: var(--text); }
+.stage {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: radial-gradient(110% 90% at 45% 30%, #16213a 0%, #0b1220 55%, #05080f 100%);
+  box-shadow: 0 0 0 1px rgba(56, 200, 255, .15), 0 20px 60px rgba(0, 0, 0, .5), inset 0 0 80px rgba(47, 123, 255, .12);
+  height: clamp(320px, 58vh, 560px);
+}
+.stage::before, .stage::after {
+  content: ""; position: absolute; width: 22px; height: 22px; border-color: var(--cyan); border-style: solid; pointer-events: none; z-index: 1; opacity: .8;
+}
+.stage::before { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-radius: 6px 0 0 0; }
+.stage::after { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-radius: 0 0 6px 0; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.tip { position: absolute; left: 16px; bottom: 12px; font-family: var(--f-display); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); pointer-events: none; margin: 0; z-index: 1; }
+.pioum { position: absolute; left: 0; top: 0; font-family: var(--f-display); font-weight: 900; font-size: 34px; color: var(--cyan); text-shadow: 0 0 16px rgba(56, 200, 255, .9); pointer-events: none; opacity: 0; white-space: nowrap; z-index: 1; }
+.pioum.show { animation: pop 650ms ease-out forwards; }
+@keyframes pop {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); }
+  20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -120%) scale(1); }
+}
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-display); letter-spacing: .2em; color: var(--cyan); }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button {
+  font-family: var(--f-display); font-weight: 700; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase;
+  line-height: 1; padding: 15px 22px; cursor: pointer;
+  border: 1px solid var(--line); color: var(--text); background: var(--panel);
+  border-radius: 12px; transition: transform 80ms, box-shadow 150ms, border-color 150ms;
+}
+button:hover { border-color: var(--cyan); box-shadow: 0 0 18px rgba(56, 200, 255, .35); }
+button:active { transform: translateY(2px); }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+#fireBtn { background: linear-gradient(180deg, #4fa0ff, var(--blue)); border-color: #6fb4ff; color: #fff; box-shadow: 0 0 22px rgba(47, 123, 255, .55); }
+#reloadBtn.need { animation: pulse 900ms ease-in-out infinite; border-color: var(--cyan); color: var(--cyan); }
+@keyframes pulse { 50% { box-shadow: 0 0 26px rgba(56, 200, 255, .7); } }
+.hud { display: flex; gap: 14px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+.state { padding: 6px 14px; border: 1px solid var(--cyan); border-radius: 999px; color: var(--cyan); background: rgba(56, 200, 255, .08); font-family: var(--f-display); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+.state.slack { border-color: #ff5a7a; color: #ff7a93; background: rgba(255, 90, 122, .08); }
+.score { font-variant-numeric: tabular-nums; color: var(--text); font-family: var(--f-display); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
+.score span { color: var(--cyan); font-size: 1.2rem; }
+.modes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: -6px; }
+.modes-label { font-family: var(--f-display); font-size: .7rem; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.mode { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 11px 16px; text-transform: none; letter-spacing: .04em; }
+.mode b { font-family: var(--f-display); font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; }
+.mode small { font-family: var(--f-body); font-size: .78rem; color: var(--muted); letter-spacing: 0; }
+.mode.on { border-color: var(--cyan); background: rgba(56, 200, 255, .1); box-shadow: 0 0 18px rgba(56, 200, 255, .3), inset 0 0 0 1px rgba(56, 200, 255, .4); }
+.mode.on b { color: var(--cyan); }
+.energy { display: flex; gap: 5px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+.energy i { position: relative; display: block; width: 26px; height: 10px; border-radius: 3px; background: #15213a; overflow: hidden; }
+.energy i::after { content: ""; position: absolute; inset: 0; width: calc(var(--f, 1) * 100%); background: linear-gradient(90deg, var(--blue), var(--cyan)); box-shadow: 0 0 10px var(--cyan); }
+.msg { font-family: var(--f-body); font-weight: 600; font-size: 1.1rem; color: var(--cyan); min-height: 1.6em; margin: -8px 0 0; }
+.keys { color: var(--muted); font-size: .9rem; margin: -16px 0 0; }
+kbd { font-family: var(--f-display); font-size: .75rem; border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; background: var(--panel); color: var(--text); }
+@media (max-width: 640px) { .hud { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Prototype S-3 · série 2099</p>
+    <h1>Le Sniper <span>du futur</span></h1>
+    <p class="sub">Fais glisser pour tourner autour, pince ou utilise la molette pour zoomer.<br>Choisis ton mode de tir sous la scène&nbsp;: <b>Fléchette</b> (on recharge l'élastique avec le Y) ou <b>Laser rafale</b> (3 tirs d'un coup, la jauge d'énergie se recharge toute seule). Les tirs font d'abord tomber les 3 cibles, puis vont dans la cible ronde.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="loading" id="loading">Initialisation…</div>
+    <div class="pioum" id="pioum">PIOUM&nbsp;!</div>
+    <p class="tip">↻ Glisse pour tourner</p>
+  </div>
+
+  <div class="modes" role="radiogroup" aria-label="Mode de tir">
+    <span class="modes-label">Mode de tir</span>
+    <button class="mode on" type="button" role="radio" aria-checked="true" data-mode="dart"><b>Fléchette</b><small>élastique · 1 tir</small></button>
+    <button class="mode" type="button" role="radio" aria-checked="false" data-mode="laser"><b>Laser rafale</b><small>énergie · 3 tirs d'un coup</small></button>
+  </div>
+
+  <div class="controls">
+    <button id="fireBtn" type="button">Tirer&nbsp;!</button>
+    <button id="reloadBtn" type="button">Recharger</button>
+    <button id="cansBtn" type="button">Remettre les cibles</button>
+    <div class="hud">
+      <div class="energy" id="energy" hidden aria-label="Jauge d'énergie"><i></i><i></i><i></i></div>
+      <div class="state" id="state">Élastique tendu</div>
+      <div class="score">Touchés&nbsp;: <span id="score">0</span></div>
+    </div>
+  </div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <p class="keys">Clavier&nbsp;: <kbd>Espace</kbd> tirer, <kbd>R</kbd> recharger, <kbd>M</kbd> changer de mode. Tu peux aussi toucher le Y pour recharger.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const msg = document.getElementById('msg');
+  const stateEl = document.getElementById('state');
+  const scoreEl = document.getElementById('score');
+  const reloadBtn = document.getElementById('reloadBtn');
+  const pioumEl = document.getElementById('pioum');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const say = t => { msg.textContent = t; };
+
+  if (!window.THREE) { document.getElementById('loading').textContent = "La 3D n'a pas pu se charger."; return; }
+  document.getElementById('loading').remove();
+
+  // ---------- rendu ----------
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; // couleurs vives mais douces
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0x000000, 0);
+  stage.prepend(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  if (THREE.RoomEnvironment) {
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+  }
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+  camera.position.set(3.0, 3.4, 12.5);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(3.2, -0.5, -0.6);
+  controls.enableDamping = true;
+  controls.enablePan = false;
+  controls.minDistance = 4; controls.maxDistance = 20;
+  controls.maxPolarAngle = Math.PI * 0.6;
+  controls.autoRotate = !reduce;
+  controls.autoRotateSpeed = 0.7;
+  controls.addEventListener('start', () => { controls.autoRotate = false; });
+  controls.update();
+
+  scene.add(new THREE.HemisphereLight(0xdfefff, 0x0b1220, 0.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+  sun.position.set(3, 10, 6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.radius = 4;
+  Object.assign(sun.shadow.camera, { left: -8, right: 13, top: 7, bottom: -7, near: 1, far: 30 });
+  scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x4aa8ff, 1.4);
+  rim.position.set(-6, 3, -6);
+  scene.add(rim);
+  const under = new THREE.PointLight(0x2f7bff, 1.2, 14);
+  under.position.set(1, -2, 2);
+  scene.add(under);
+
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.ShadowMaterial({ opacity: 0.4 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(3, -2.6, 0); ground.receiveShadow = true;
+  scene.add(ground);
+  // sol en grille lumineuse
+  const grid = new THREE.GridHelper(32, 32, 0x38c8ff, 0x1c3a66);
+  grid.position.set(3, -2.59, 0);
+  grid.material.transparent = true; grid.material.opacity = 0.45;
+  scene.add(grid);
+
+  // halo lumineux (texture ronde, mélangée en mode « ajout »)
+  const haloTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const halo = (color, size, opacity) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+    s.scale.set(size, size, 1);
+    return s;
+  };
+
+  // ---------- matières ----------
+  const col = h => new THREE.Color(h).convertSRGBToLinear();
+  // bois verni : veines dessinées dans un canvas
+  function woodTexture(base, dark) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 512, 128);
+    for (let i = 0; i < 46; i++) {
+      const y = Math.random() * 128, a = 0.08 + Math.random() * 0.22;
+      g.strokeStyle = `rgba(${dark},${a})`; g.lineWidth = 0.6 + Math.random() * 2.2;
+      g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= 512; x += 32) g.lineTo(x, y + Math.sin(x / 70 + i) * 3 + (Math.random() - 0.5) * 1.5);
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(0.22, 0.9);
+    return t;
+  }
+  const neon = (c, i = 1.6) => new THREE.MeshStandardMaterial({ color: col(c), emissive: col(c), emissiveIntensity: i, roughness: 0.3, metalness: 0 });
+  const M = {
+    body:   new THREE.MeshStandardMaterial({ color: col(0xf5f7fa), roughness: 0.18, metalness: 0.05 }),   // blanc céramique brillant
+    dark:   new THREE.MeshStandardMaterial({ color: col(0x1a1f29), roughness: 0.25, metalness: 0.6 }),    // verre fumé / graphite
+    steel:  new THREE.MeshStandardMaterial({ color: col(0xdfe5ec), roughness: 0.12, metalness: 1.0 }),    // chrome
+    orange: neon(0x38c8ff, 1.4),                                                                          // néon cyan
+    glow:   new THREE.MeshStandardMaterial({ color: col(0x1d4fd6), roughness: 0.2, metalness: 0.3, emissive: col(0x1f5bff), emissiveIntensity: 0.35 }),
+    core:   neon(0x2f7bff, 0.8),
+    band:   neon(0x6fe8ff, 2.2),                                                                          // élastique d'énergie
+    white:  new THREE.MeshStandardMaterial({ color: col(0xf2f5fa), roughness: 0.3 }),
+    red:    neon(0x2f7bff, 1.1),
+    glass:  neon(0x7fdcff, 2.0),
+    leather:new THREE.MeshStandardMaterial({ color: col(0x262c38), roughness: 0.6, metalness: 0.2 }),
+    dartWood: new THREE.MeshStandardMaterial({ color: col(0xffffff), roughness: 0.25 }),
+    label:  new THREE.MeshStandardMaterial({ color: col(0xdfe5ec), roughness: 0.15, metalness: 1.0 }),
+    green:  new THREE.MeshStandardMaterial({ color: col(0x1a1f29), roughness: 0.25, metalness: 0.6 }),
+  };
+  Object.values(M).forEach(m => { m.envMapIntensity = 0.8; });
+  function add(geo, m, parent, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+  const rbox = (w, h, d, r = 0.06) => {   // boîte arrondie
+    const s = new THREE.Shape();
+    const x = -w / 2 + r, y = -h / 2 + r, W = w - 2 * r, H = h - 2 * r;
+    s.moveTo(x, y); s.lineTo(x + W, y); s.lineTo(x + W, y + H); s.lineTo(x, y + H); s.lineTo(x, y);
+    const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 8 });
+    g.translate(0, 0, -(d - 2 * r) / 2);
+    return g;
+  };
+  const cyl = (r1, r2, h, s = 32) => new THREE.CylinderGeometry(r1, r2, h, s);
+  const X = Math.PI / 2;
+
+  // ---------- le blaster ----------
+  const S = 0.72;                 // le sniper est plus petit
+  const gun = new THREE.Group();
+  gun.scale.setScalar(S);
+  scene.add(gun);
+
+  // silhouette du corps, crosse et poignée d'une seule pièce (vue de côté, extrudée)
+  const prof = new THREE.Shape();
+  prof.moveTo(-4.7, -0.95);
+  prof.lineTo(-4.7, 0.5);
+  prof.quadraticCurveTo(-4.7, 0.62, -4.55, 0.6);
+  prof.lineTo(-3.3, 0.38);
+  prof.quadraticCurveTo(-3.0, 0.52, -2.7, 0.52);
+  prof.lineTo(3.0, 0.52);
+  prof.quadraticCurveTo(3.5, 0.52, 3.85, 0.25);
+  prof.lineTo(3.85, -0.3);
+  prof.quadraticCurveTo(3.6, -0.52, 3.1, -0.52);
+  prof.lineTo(-1.45, -0.52);
+  prof.lineTo(-1.62, -1.85);
+  prof.quadraticCurveTo(-1.66, -2.08, -1.9, -2.08);
+  prof.lineTo(-2.25, -2.08);
+  prof.quadraticCurveTo(-2.48, -2.08, -2.45, -1.85);
+  prof.lineTo(-2.3, -0.55);
+  prof.lineTo(-3.15, -0.55);
+  prof.lineTo(-4.3, -1.02);
+  prof.quadraticCurveTo(-4.7, -1.12, -4.7, -0.95);
+  const hole = new THREE.Path();
+  hole.moveTo(-4.3, -0.55); hole.lineTo(-3.55, -0.12); hole.lineTo(-4.3, 0.28); hole.lineTo(-4.3, -0.55);
+  prof.holes.push(hole);
+  const bodyGeo = new THREE.ExtrudeGeometry(prof, { depth: 0.66, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 5, curveSegments: 16 });
+  bodyGeo.translate(0, 0, -0.33);
+  add(bodyGeo, M.body, gun);
+
+  // plaque de couche + grip de poignée
+  add(rbox(0.2, 1.65, 1.0, 0.07), M.orange, gun, { x: -4.82, y: -0.2 });
+  // poignée en graphite antidérapant
+  for (let i = 0; i < 5; i++) add(rbox(0.86, 0.17, 0.92, 0.06), M.leather, gun, { x: -2.03 + i * 0.025, y: -0.95 - i * 0.22, rz: -0.12 });
+
+  // ligne de néon + panneaux de verre fumé sur chaque flanc
+  [0.47, -0.47].forEach(z => {
+    add(rbox(5.9, 0.05, 0.04, 0.02), M.orange, gun, { x: 0.3, y: -0.36, z });
+    add(rbox(1.3, 0.34, 0.04, 0.08), M.dark, gun, { x: -3.75, y: 0.0, z: z * 0.92 });
+    add(rbox(0.9, 0.3, 0.04, 0.08), M.dark, gun, { x: 3.1, y: 0.05, z });
+    [2.75, 2.9, 3.05].forEach(x => add(rbox(0.06, 0.18, 0.03, 0.02), M.orange, gun, { x, y: 0.05, z: z * 1.06 }));
+  });
+  // jointure graphite entre la crosse et le corps
+  add(rbox(0.12, 1.22, 0.98, 0.05), M.dark, gun, { x: -2.85, y: -0.02 });
+
+  // gâchette + pontet
+  add(rbox(0.12, 0.5, 0.16, 0.04), M.orange, gun, { x: -1.0, y: -0.78, rz: -0.35 });
+  add(new THREE.TorusGeometry(0.42, 0.055, 12, 32, Math.PI), M.dark, gun, { x: -0.92, y: -0.55, rz: Math.PI });
+
+  // canon : manchon, bagues, frein de bouche orange
+  add(cyl(0.3, 0.3, 1.6), M.dark, gun, { x: 4.6, rz: X });
+  for (let i = 0; i < 4; i++) add(new THREE.TorusGeometry(0.31, 0.03, 10, 32), M.orange, gun, { x: 4.0 + i * 0.36, ry: X });
+  add(cyl(0.2, 0.2, 1.2), M.body, gun, { x: 5.95, rz: X });
+  // embout blanc avec anneau d'énergie
+  const muzzle = add(cyl(0.34, 0.26, 0.55, 40), M.body, gun, { x: 6.8, rz: X });
+  add(new THREE.TorusGeometry(0.3, 0.045, 10, 40), M.orange, gun, { x: 7.08, ry: X });
+  const muzzleHalo = halo(0x38c8ff, 1.2, 0.35); muzzleHalo.position.set(7.1, 0, 0); gun.add(muzzleHalo);
+
+  // viseur holographique
+  add(rbox(0.9, 0.2, 0.4, 0.08), M.body, gun, { x: 2.35, y: 1.22 });
+  const holo = add(rbox(0.04, 0.42, 0.42, 0.02), new THREE.MeshStandardMaterial({ color: col(0x7fdcff), emissive: col(0x38c8ff), emissiveIntensity: 1.2, transparent: true, opacity: 0.45, depthWrite: false }), gun, { x: 2.7, y: 1.52 });
+  add(new THREE.TorusGeometry(0.09, 0.015, 8, 24), M.glass, gun, { x: 2.72, y: 1.52, ry: X });
+  [2.0, 2.7].forEach(x => add(rbox(0.08, 0.3, 0.12, 0.02), M.dark, gun, { x, y: 1.18 }));
+
+  // 6 carrés : 3 sur chaque côté, dans des glissières verticales
+  const BX = [0.15, 1.05, 1.95];
+  const blocks = [];
+  BX.forEach((bx, i) => {
+    [1, -1].forEach(side => {
+      // chaque carré et ses rails sont penchés en diagonale vers l'avant
+      const slot = new THREE.Group();
+      slot.position.set(bx, -0.05, 0);
+      slot.rotation.z = -0.45;
+      gun.add(slot);
+      const m = add(rbox(0.6, 0.55, 0.18, 0.06), M.glow, slot, { x: 0, y: 0, z: side * 0.56 });
+      add(rbox(0.42, 0.37, 0.04, 0.04), M.core, m, { z: side * 0.1 });   // cœur lumineux bleu
+      const h = halo(0x1f5bff, 1.1, 0.12); h.position.z = side * 0.15; m.add(h);
+      blocks.push({ m, side, h, delay: i * 0.06 });
+    });
+  });
+
+  // tube transparent sur le dessus : l'élastique est DEDANS
+  const TY = 0.86;                       // hauteur de l'élastique dans le tube
+  const tubeMat = new THREE.MeshStandardMaterial({ color: col(0x9fd8ff), roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false });
+  const tube = add(rbox(5.8, 0.5, 0.66, 0.2), tubeMat, gun, { x: 0.05, y: TY });
+  tube.castShadow = false; tube.renderOrder = 2;
+  add(rbox(0.14, 0.56, 0.72, 0.05), M.body, gun, { x: -2.88, y: TY });
+  add(rbox(0.14, 0.56, 0.72, 0.05), M.body, gun, { x: 2.98, y: TY });
+  // fente sur le dessus du tube, où passe la poignée Y
+  [0.09, -0.09].forEach(z => add(rbox(5.3, 0.04, 0.05, 0.015), M.dark, gun, { x: 0.05, y: TY + 0.26, z }));
+  // point d'attache avant de l'élastique, dans le tube
+  const ANCHOR_X = 2.75;
+  add(cyl(0.06, 0.06, 0.46, 16), M.dark, gun, { x: ANCHOR_X, y: TY });
+  add(new THREE.TorusGeometry(0.1, 0.035, 10, 24), M.orange, gun, { x: ANCHOR_X, y: TY, rx: X });
+
+  // le piston dans le tube + la poignée Y qui dépasse par la fente
+  const XL = -2.45, XR = 1.2;
+  const yGroup = new THREE.Group(); gun.add(yGroup);
+  add(rbox(0.4, 0.36, 0.5, 0.08), M.orange, yGroup, { y: TY });
+  add(cyl(0.08, 0.1, 0.3, 20), M.dark, yGroup, { y: 1.15 });
+  add(new THREE.SphereGeometry(0.2, 24, 16), M.dark, yGroup, { y: 1.3 });
+  const ARM = 0.95, PIV = 1.3;
+  const pivL = new THREE.Group(), pivR = new THREE.Group();
+  pivL.position.y = PIV; pivR.position.y = PIV;
+  yGroup.add(pivL, pivR);
+  [pivL, pivR].forEach(p => {
+    add(cyl(0.075, 0.1, ARM, 20), M.dark, p, { y: ARM / 2 });
+    add(new THREE.SphereGeometry(0.11, 20, 14), M.orange, p, { y: ARM });
+  });
+
+  // l'élastique : deux brins
+  const bands = [new THREE.Mesh(new THREE.BufferGeometry(), M.band), new THREE.Mesh(new THREE.BufferGeometry(), M.band)];
+  bands.forEach(b => { b.castShadow = true; gun.add(b); });
+
+  // fléchettes
+  function makeDart() {
+    const g = new THREE.Group();
+    add(cyl(0.12, 0.12, 0.72, 20), M.dartWood, g, { rz: X });
+    add(new THREE.SphereGeometry(0.14, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), M.steel, g, { x: 0.36, rz: -X });
+    add(new THREE.ConeGeometry(0.2, 0.25, 4), M.red, g, { x: -0.36, rz: X });   // petit empennage
+    return g;
+  }
+  const loaded = makeDart(); loaded.position.set(7.35, 0, 0); gun.add(loaded);
+  const flying = makeDart(); flying.visible = false; flying.scale.setScalar(S); scene.add(flying);
+
+  // anneau de tir
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.05, 8, 40),
+    new THREE.MeshBasicMaterial({ color: 0x7fdcff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending }));
+  ring.rotation.y = X; ring.position.set(7.2, 0, 0); gun.add(ring);
+
+  // la cible
+  const TX = 10;
+  const target = new THREE.Group(); target.position.set(TX, 0, 0); scene.add(target);
+  const face = new THREE.Group(); target.add(face);
+  [[1.3, M.white], [1.0, M.red], [0.7, M.white], [0.4, M.red], [0.15, M.white]].forEach(([r, m], i) =>
+    add(cyl(r, r, 0.14 + i * 0.02, 64), m, face, { rz: X, x: -i * 0.012 }));
+  add(new THREE.TorusGeometry(1.32, 0.07, 12, 64), M.dark, face, { ry: X });
+  add(cyl(0.07, 0.09, 1.4, 16), M.dark, target, { y: -1.95 });
+  add(rbox(1.3, 0.12, 1.0, 0.05), M.dark, target, { y: -2.6 });
+
+  // canettes de test, sur une petite table à gauche de la cible
+  const TABLE = { x: 8.2, y: -0.75, z: -2.2 };
+  add(rbox(1.4, 0.12, 2.6, 0.04), M.dark, scene, { x: TABLE.x, y: TABLE.y, z: TABLE.z });
+  [[-0.55, -1.1], [0.55, -1.1], [-0.55, 1.1], [0.55, 1.1]].forEach(([dx, dz]) =>
+    add(cyl(0.05, 0.05, 1.85, 10), M.dark, scene, { x: TABLE.x + dx, y: TABLE.y - 0.95, z: TABLE.z + dz }));
+  const canColors = [M.body, M.green, M.body];
+  const cans = [-0.8, 0, 0.8].map((dz, i) => {
+    const g = new THREE.Group();
+    add(cyl(0.22, 0.22, 0.6, 28), canColors[i], g);
+    add(cyl(0.225, 0.225, 0.1, 28), M.steel, g, { y: 0.27 });
+    add(cyl(0.225, 0.225, 0.1, 28), M.steel, g, { y: -0.27 });
+    add(cyl(0.226, 0.226, 0.08, 28), M.orange, g);
+    g.userData.home = new THREE.Vector3(TABLE.x, TABLE.y + 0.36, TABLE.z + dz);
+    g.position.copy(g.userData.home);
+    scene.add(g);
+    return g;
+  });
+  function knock(can) {
+    can.userData.down = true;
+    sparks(can.position, 0x7fdcff);
+    score++; scoreEl.textContent = score;
+    beep(600, 120, 0.2, 'square', 0.12);
+    beep(300, 80, 0.3, 'triangle', 0.1);
+    const p0 = can.position.clone();
+    const left = cans.filter(c => !c.userData.down).length;
+    tween(650, p => {
+      can.position.set(p0.x + 1.3 * p, p0.y + Math.sin(p * Math.PI) * 0.8 - 2.35 * p * p, p0.z);
+      can.rotation.z = -p * Math.PI * 1.5;
+    }, () => {
+      if (left === 0) say("Bravo, toutes les cibles sont tombées ! Remets-les ou vise la cible ronde.");
+      else if (mode === 'laser') say(`Touché ! Encore ${left} cible${left > 1 ? 's' : ''}.`);
+      else if (!armed && !busy) say(`Touché ! Encore ${left} cible${left > 1 ? 's' : ''}. Recharge l'élastique.`);
+    });
+  }
+  function resetCans() {
+    cans.forEach(c => { c.userData.down = false; c.userData.aimed = false; c.position.copy(c.userData.home); c.rotation.set(0, 0, 0); });
+    say('Les 3 cibles sont remises en place.');
+  }
+
+  // ---------- état + animations ----------
+  let yx = XL, armAngle = 0.55, tension = 1, wobble = 0, armed = true, busy = false, score = 0, press = 0;
+  const tweens = [];
+  function tween(ms, fn, done, ease = p => p) { tweens.push({ t0: performance.now(), ms: reduce ? 1 : ms, fn, done, ease }); }
+  const easeOut = p => 1 - Math.pow(1 - p, 3);
+  const easeIn = p => p * p * p;
+  const lerp = (a, b, p) => a + (b - a) * p;
+
+  const tip = new THREE.Vector3(), mid = new THREE.Vector3();
+  function updateY() {
+    yGroup.position.x = yx;
+    pivL.rotation.x = -armAngle; pivR.rotation.x = armAngle;
+    // deux brins d'élastique, du piston jusqu'à l'attache avant, à l'intérieur du tube
+    [-1, 1].forEach((s, i) => {
+      tip.set(yx + 0.2, TY, s * 0.13);
+      const end = new THREE.Vector3(ANCHOR_X, TY, s * 0.13);
+      mid.copy(tip).lerp(end, 0.5);
+      mid.y += ((1 - tension) * 0.12 + wobble * 0.3) * (i ? 1 : -1);
+      const curve = new THREE.QuadraticBezierCurve3(tip.clone(), mid.clone(), end);
+      bands[i].geometry.dispose();
+      bands[i].geometry = new THREE.TubeGeometry(curve, 24, lerp(0.06, 0.035, tension), 10, false);
+    });
+  }
+  function updateBlocks(now) {
+    // les carrés restent penchés en diagonale et montent TOUT DROIT quand on tire
+    // (le carré est dans un groupe penché de -0.45 : on convertit « vers le haut » dans ce repère)
+    const up = 0.6 * press;
+    blocks.forEach(b => {
+      b.m.position.x = -up * Math.sin(0.45);
+      b.m.position.y = up * Math.cos(0.45);
+      b.m.position.z = b.side * 0.56;
+    });
+    M.glow.emissiveIntensity = 0.35 + press * 0.9;
+    M.core.emissiveIntensity = 0.8 + press * 0.9;
+    blocks.forEach(b => { b.h.material.opacity = 0.12 + press * 0.35; });
+  }
+  function updateHud() {
+    const laser = typeof mode !== 'undefined' && mode === 'laser';
+    stateEl.textContent = laser ? 'Mode laser' : armed ? 'Élastique tendu' : 'Élastique détendu';
+    stateEl.classList.toggle('slack', !laser && !armed);
+    reloadBtn.hidden = laser;
+    reloadBtn.classList.toggle('need', !laser && !armed && !busy);
+    loaded.visible = !laser && armed;
+  }
+
+  function beepCtx() { try { return (beepCtx.c = beepCtx.c || new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { return null; } }
+  function beep(f1, f2, dur, type = 'square', vol = 0.12) {
+    const a = beepCtx(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, a.currentTime);
+    o.frequency.exponentialRampToValueAtTime(f2, a.currentTime + dur);
+    g.gain.setValueAtTime(vol, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+    o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+  }
+
+  function jiggle() { tween(700, p => { wobble = 0.35 * Math.exp(-p * 5) * Math.sin(p * 32); }, () => { wobble = 0; }); }
+
+  let wantReload = false;   // « Recharger » appuyé pendant le tir : on le fait juste après
+  function reload() {
+    if (busy) { wantReload = true; return; }
+    if (armed) { say("L'élastique est déjà tendu !"); return; }
+    busy = true; updateHud(); say('On tire le Y en arrière…');
+    beep(180, 520, 0.5, 'triangle', 0.07);
+    const x0 = yx, a0 = armAngle;
+    tween(600, p => { yx = lerp(x0, XL, p); tension = p; armAngle = lerp(a0, 0.55, p); }, () => {
+      armed = true; busy = false;
+      beep(1400, 900, 0.05, 'square', 0.1);
+      updateHud(); say('Élastique tendu, prêt à tirer !');
+    }, easeOut);
+  }
+
+  function fire() {
+    if (mode === 'laser') return fireLaser();
+    if (busy) return;
+    if (!armed) {
+      say("Il faut d'abord tendre l'élastique !");
+      beep(220, 180, 0.06, 'triangle', 0.08);
+      tween(300, p => { gun.position.z = Math.sin(p * Math.PI * 4) * 0.08 * (1 - p); }, () => { gun.position.z = 0; });
+      return;
+    }
+    busy = true; wantReload = false; say(''); controls.autoRotate = false;
+    // 1. les carrés montent dans leurs glissières, les bras du Y se serrent
+    tween(130, p => { armAngle = lerp(0.55, 0.12, p); press = p; }, () => {
+      armed = false; updateHud();
+      beep(380, 60, 0.18, 'sawtooth', 0.1);
+      // 2. l'élastique claque vers l'avant
+      tween(110, p => { yx = lerp(XL, XR, p); tension = 1 - p; }, () => {
+        armAngle = 0.2; jiggle();
+        tween(220, p => { gun.position.x = -0.18 * Math.sin(p * Math.PI); }, () => { gun.position.x = 0; });
+        tween(380, p => { ring.scale.setScalar(1 + p * 2.2); ring.material.opacity = 0.9 * (1 - p); }, () => { ring.material.opacity = 0; });
+        flash();
+        // 3. les carrés redescendent doucement
+        tween(1100, p => { press = p < 0.4 ? 1 : 1 - easeOut((p - 0.4) / 0.6); }, () => { press = 0; });
+        launch();
+        // l'élastique est lâché : on peut déjà recharger pendant que la fléchette vole
+        busy = false; updateHud();
+        if (wantReload) { wantReload = false; reload(); }
+      }, easeIn);
+    }, easeOut);
+  }
+
+  const v3 = new THREE.Vector3();
+  function showPioum() {
+    v3.set(7.6 * S, 0.8, 0).project(camera);
+    const r = renderer.domElement.getBoundingClientRect();
+    pioumEl.style.left = ((v3.x + 1) / 2 * r.width) + 'px';
+    pioumEl.style.top = ((1 - v3.y) / 2 * r.height) + 'px';
+    pioumEl.classList.remove('show'); void pioumEl.offsetWidth; pioumEl.classList.add('show');
+  }
+
+  function launch() {
+    beep(950, 160, 0.28);
+    showPioum();
+    const can = cans.find(c => !c.userData.down);
+    const end = can
+      ? new THREE.Vector3(can.position.x - 0.15, can.position.y + 0.1, can.position.z)
+      : new THREE.Vector3(TX - 0.45, (Math.random() - 0.5) * 1.0, (Math.random() - 0.5) * 1.0);
+    const start = new THREE.Vector3(7.35 * S, 0, 0);
+    flying.position.copy(start); flying.visible = true;
+    flying.rotation.set(0, -Math.atan2(end.z - start.z, end.x - start.x), 0);
+    tween(can ? 380 : 320, p => {
+      flying.position.lerpVectors(start, end, p);
+      flying.position.y += Math.sin(p * Math.PI) * 0.35;
+    }, () => {
+      flying.visible = false;
+      if (can) { knock(can); return; }
+      sparks(end, 0x7fdcff);
+      const stuck = makeDart();
+      stuck.position.set(end.x - TX - 0.1, end.y, end.z);
+      stuck.userData.dart = true; stuck.scale.setScalar(S);
+      face.add(stuck);
+      const darts = face.children.filter(c => c.userData.dart);
+      if (darts.length > 8) face.remove(darts[0]);
+      score++; scoreEl.textContent = score;
+      beep(140, 70, 0.12, 'sine', 0.2);
+      tween(450, p => { face.rotation.z = 0.22 * Math.sin(p * Math.PI * 3) * (1 - p); }, () => { face.rotation.z = 0; });
+      if (!armed && !busy) say("Pioum ! Recharge l'élastique pour tirer encore.");
+    });
+  }
+
+  // ---------- effets stylés ----------
+  // éclair au bout du canon
+  const flashLight = new THREE.PointLight(0x7fdcff, 0, 7);
+  flashLight.position.set(7.3, 0, 0); gun.add(flashLight);
+  function flash(color = 0x7fdcff) {
+    flashLight.color.set(color);
+    tween(220, p => { flashLight.intensity = 6 * (1 - p); muzzleHalo.material.opacity = 0.35 + 0.65 * (1 - p); muzzleHalo.scale.setScalar(1.2 + 1.6 * (1 - p)); },
+      () => { flashLight.intensity = 0; muzzleHalo.material.opacity = 0.35; muzzleHalo.scale.setScalar(1.2); });
+  }
+  // étincelles quand ça touche
+  function sparks(pos, color) {
+    for (let i = 0; i < 14; i++) {
+      const s = halo(color, 0.35, 1);
+      s.position.copy(pos);
+      const v = new THREE.Vector3(-Math.random() * 1.5, Math.random() * 2 - 0.4, (Math.random() - 0.5) * 2.4);
+      scene.add(s);
+      tween(420 + Math.random() * 200, p => {
+        s.position.set(pos.x + v.x * p, pos.y + v.y * p - 1.2 * p * p, pos.z + v.z * p);
+        s.material.opacity = 1 - p; s.scale.setScalar(0.35 * (1 - p * 0.6));
+      }, () => { scene.remove(s); s.material.dispose(); });
+    }
+  }
+  // socle holographique qui tourne sous le sniper
+  const holoBase = new THREE.Group(); holoBase.position.set(0.6, -2.57, 0); scene.add(holoBase);
+  const baseMat = new THREE.MeshBasicMaterial({ color: 0x38c8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+  const ringA = new THREE.Mesh(new THREE.RingGeometry(2.9, 2.98, 96), baseMat); ringA.rotation.x = -X; holoBase.add(ringA);
+  const ringB = new THREE.Group(); holoBase.add(ringB);
+  for (let i = 0; i < 4; i++) {
+    const arc = new THREE.Mesh(new THREE.RingGeometry(3.15, 3.32, 48, 1, i * Math.PI / 2, Math.PI / 3), baseMat);
+    arc.rotation.x = -X; ringB.add(arc);
+  }
+  const ringC = new THREE.Mesh(new THREE.RingGeometry(1.0, 2.9, 96), new THREE.MeshBasicMaterial({ color: 0x2f7bff, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
+  ringC.rotation.x = -X; holoBase.add(ringC);
+  // poussières lumineuses qui flottent
+  const dustGeo = new THREE.BufferGeometry();
+  const DUST = 160, dustPos = new Float32Array(DUST * 3);
+  for (let i = 0; i < DUST; i++) { dustPos[i * 3] = Math.random() * 18 - 5; dustPos[i * 3 + 1] = Math.random() * 6 - 2.5; dustPos[i * 3 + 2] = Math.random() * 10 - 5; }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x7fdcff, size: 0.05, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(dust);
+
+  // ---------- mode Laser rafale ----------
+  let mode = 'dart', energy = 3, laserBusy = false;
+  const energyEl = document.getElementById('energy');
+  const energyBars = [...energyEl.children];
+  const modeBtns = [...document.querySelectorAll('.mode')];
+  const BLUE = col(0x2f7bff), CYAN = col(0x38e0ff);
+  function setMode(m) {
+    if (busy || laserBusy) return;
+    mode = m;
+    modeBtns.forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    energyEl.hidden = m !== 'laser';
+    // les carrés passent du bleu au cyan en mode laser
+    M.core.color.copy(m === 'laser' ? CYAN : BLUE); M.core.emissive.copy(m === 'laser' ? CYAN : BLUE);
+    blocks.forEach(b => b.h.material.color.set(m === 'laser' ? 0x38e0ff : 0x1f5bff));
+    M.band.emissiveIntensity = m === 'laser' ? 0.4 : 2.2;
+    updateHud();
+    beep(m === 'laser' ? 500 : 900, m === 'laser' ? 1500 : 400, 0.15, 'triangle', 0.08);
+    say(m === 'laser' ? "Mode laser rafale : 3 tirs d'un coup. La jauge se recharge toute seule." : "Mode fléchette : tends l'élastique avec le Y, puis tire.");
+  }
+  modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  function fireLaser() {
+    if (laserBusy) return;
+    const n = Math.min(3, Math.floor(energy + 1e-6));
+    if (n < 1) {
+      say("Plus d'énergie… attends que la jauge se recharge.");
+      beep(220, 180, 0.06, 'triangle', 0.08);
+      tween(300, p => { gun.position.z = Math.sin(p * Math.PI * 4) * 0.08 * (1 - p); }, () => { gun.position.z = 0; });
+      return;
+    }
+    laserBusy = true; controls.autoRotate = false; say('');
+    for (let k = 0; k < n; k++) setTimeout(laserShot, reduce ? 0 : k * 140);
+    setTimeout(() => { laserBusy = false; }, (reduce ? 0 : n * 140) + 120);
+  }
+  function laserShot() {
+    energy = Math.max(0, energy - 1);
+    beep(1900, 260, 0.14, 'square', 0.07);
+    flash(0x38e0ff); showPioum();
+    tween(260, p => { press = Math.sin(p * Math.PI); }, () => { press = 0; });
+    tween(140, p => { gun.position.x = -0.1 * Math.sin(p * Math.PI); }, () => { gun.position.x = 0; });
+    const can = cans.find(c => !c.userData.down && !c.userData.aimed);
+    if (can) can.userData.aimed = true;
+    const end = can
+      ? new THREE.Vector3(can.position.x - 0.1, can.position.y + 0.1, can.position.z)
+      : new THREE.Vector3(TX - 0.4, (Math.random() - 0.5) * 1.0, (Math.random() - 0.5) * 1.0);
+    const start = new THREE.Vector3(7.4 * S, 0, 0);
+    const bolt = new THREE.Group();
+    add(cyl(0.05, 0.05, 1.0, 10), M.glass, bolt, { rz: X });
+    const bh = halo(0x38e0ff, 0.9, 0.9); bolt.add(bh);
+    bolt.rotation.y = -Math.atan2(end.z - start.z, end.x - start.x);
+    scene.add(bolt);
+    tween(170, p => bolt.position.lerpVectors(start, end, p), () => {
+      scene.remove(bolt);
+      sparks(end, 0x38e0ff);
+      if (can) { knock(can); return; }
+      // impact lumineux sur la cible, qui s'efface
+      const mark = halo(0x38e0ff, 0.6, 1);
+      mark.position.set(end.x - TX - 0.12, end.y, end.z); face.add(mark);
+      tween(1400, p => { mark.material.opacity = 1 - p; }, () => face.remove(mark));
+      score++; scoreEl.textContent = score;
+      beep(160, 60, 0.12, 'sine', 0.18);
+      tween(450, p => { face.rotation.z = 0.22 * Math.sin(p * Math.PI * 3) * (1 - p); }, () => { face.rotation.z = 0; });
+    });
+  }
+
+  // ---------- clics dans la scène ----------
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let downAt = null;
+  renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) { downAt = null; return; }
+    downAt = null;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObject(gun, true)[0];
+    if (!hit) return;
+    let o = hit.object, onY = false;
+    while (o) { if (o === yGroup) { onY = true; break; } o = o.parent; }
+    if (onY) (armed ? fire() : reload()); else fire();
+  });
+
+  document.getElementById('fireBtn').addEventListener('click', fire);
+  reloadBtn.addEventListener('click', reload);
+  document.getElementById('cansBtn').addEventListener('click', resetCans);
+  addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); fire(); }
+    else if (e.key === 'r' || e.key === 'R') { if (mode === 'dart') reload(); }
+    else if (e.key === 'm' || e.key === 'M') setMode(mode === 'dart' ? 'laser' : 'dart');
+  });
+
+  // ---------- boucle ----------
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < 560 ? 54 : 36;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stage);
+  resize();
+
+  let lastNow = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
+    // jauge d'énergie qui se recharge (une case toutes les 0,9 s)
+    if (energy < 3) energy = Math.min(3, energy + dt / 0.9);
+    energyBars.forEach((b, i) => b.style.setProperty('--f', Math.max(0, Math.min(1, energy - i)).toFixed(3)));
+    // néons qui respirent, socle qui tourne, poussières qui montent
+    if (!reduce) {
+      const t = now / 1000;
+      M.orange.emissiveIntensity = 1.2 + 0.4 * Math.sin(t * 2.2);
+      if (mode === 'dart') M.band.emissiveIntensity = 1.9 + 0.5 * Math.sin(t * 3);
+      ringB.rotation.z = t * 0.35; ringA.material.opacity = 0.45 + 0.15 * Math.sin(t * 1.7);
+      const a = dust.geometry.attributes.position;
+      for (let i = 0; i < DUST; i++) { let y = a.getY(i) + dt * 0.12; if (y > 3.5) y = -2.5; a.setY(i, y); }
+      a.needsUpdate = true;
+    }
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const t = tweens[i];
+      const p = Math.min(1, (now - t.t0) / t.ms);
+      t.fn(t.ease(p));
+      if (p >= 1) { tweens.splice(i, 1); t.done && t.done(); }
+    }
+    updateY(); updateBlocks(now);
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+  updateHud();
+  requestAnimationFrame(loop);
+  window.__sniper = { fire, reload, controls, setMode, get energy() { return energy; } };
+})();
+</script>
