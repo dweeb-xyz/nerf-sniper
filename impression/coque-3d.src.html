@@ -1,4 +1,4 @@
-<title>Coque du Sniper S-3</title>
+<title>Le Sniper S-3 pièce par pièce</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Exo+2:wght@400;600;800&display=swap">
@@ -53,10 +53,12 @@ button {
 button:hover { border-color: var(--cyan); box-shadow: 0 0 18px rgba(56, 200, 255, .3); }
 button:active { transform: translateY(2px); }
 button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
-#shellBtn { background: linear-gradient(180deg, #4fa0ff, var(--blue)); border-color: #6fb4ff; color: #fff; box-shadow: 0 0 22px rgba(47, 123, 255, .5); }
+#openBtn { background: linear-gradient(180deg, #4fa0ff, var(--blue)); border-color: #6fb4ff; color: #fff; box-shadow: 0 0 22px rgba(47, 123, 255, .5); }
 button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 200, 255, .1); }
-.swatches { display: flex; gap: 8px; align-items: center; margin-left: auto; }
-.swatches span { font-family: var(--f-display); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.choices { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.group > span { font-family: var(--f-display); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.group button:not(.sw) { padding: 11px 14px; font-size: .8rem; }
 .sw { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
 .sw[aria-pressed="true"] { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 200, 255, .5); background-clip: padding-box; }
 .msg { margin: 0; min-height: 1.6em; color: var(--cyan); font-weight: 600; }
@@ -65,42 +67,55 @@ button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); bac
 .specs dt { font-family: var(--f-display); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .specs dd { margin: 4px 0 0; font-family: var(--f-display); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .specs dd small { font-family: var(--f-body); font-size: .85rem; color: var(--muted); }
-@media (max-width: 700px) { .swatches { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
 </style>
 
 <div class="wrap">
   <header>
     <p class="eyebrow">Pièces à imprimer · Prusa MINI</p>
-    <h1>Coque du <span>Sniper S-3</span></h1>
-    <p class="sub">Les vraies pièces des fichiers STL, en 3D. Appuie sur <b>Mettre la coque</b> : les 2 plaques et le long canon viennent se poser sur le mini sniper. Tu peux aussi voir le mécanisme et tester le tir.</p>
+    <h1>Le <span>Sniper S-3</span> pièce par pièce</h1>
+    <p class="sub">Les vraies pièces des fichiers STL, en 3D. Change le <b>cache de crosse</b> et la <b>poignée</b>, démonte tout, regarde le mécanisme et teste le tir. Il n'y a que 6 vis, et elles sont imprimées aussi.</p>
   </header>
 
   <div class="stage" id="stage">
     <div class="loading" id="loading">Chargement des pièces…</div>
-    <p class="badge" id="badge">Mini sniper · 17 cm</p>
+    <p class="badge" id="badge">Sniper S-3 · 49 cm</p>
     <p class="tip">↻ Glisse pour tourner · molette pour zoomer</p>
   </div>
 
-  <div class="controls">
-    <button id="shellBtn" type="button">Mettre la coque</button>
-    <button id="xrayBtn" type="button" aria-pressed="false">Voir le mécanisme</button>
-    <button id="fireBtn" type="button">Tester le tir</button>
-    <div class="swatches" role="group" aria-label="Couleur de la coque">
+  <div class="choices">
+    <div class="group" role="group" aria-label="Cache de crosse">
+      <span>Cache</span>
+      <button type="button" data-cache="rouge" aria-pressed="true">Rouge</button>
+      <button type="button" data-cache="carres" aria-pressed="false">Carrés □□□</button>
+      <button type="button" data-cache="nid" aria-pressed="false">Nid d'abeille</button>
+    </div>
+    <div class="group" role="group" aria-label="Taille de la poignée">
+      <span>Poignée</span>
+      <button type="button" data-grip="S" aria-pressed="false">S</button>
+      <button type="button" data-grip="M" aria-pressed="true">M</button>
+      <button type="button" data-grip="L" aria-pressed="false">L</button>
+    </div>
+    <div class="group" role="group" aria-label="Couleur de la coque">
       <span>Coque</span>
-      <button class="sw" type="button" data-col="#f2f4f7" aria-pressed="true" aria-label="Blanc" style="background:#f2f4f7"></button>
-      <button class="sw" type="button" data-col="#22272f" aria-pressed="false" aria-label="Noir" style="background:#22272f"></button>
+      <button class="sw" type="button" data-col="#2b313c" aria-pressed="true" aria-label="Noir" style="background:#2b313c"></button>
+      <button class="sw" type="button" data-col="#c3c9d2" aria-pressed="false" aria-label="Blanc" style="background:#f2f4f7"></button>
       <button class="sw" type="button" data-col="#2f6bff" aria-pressed="false" aria-label="Bleu" style="background:#2f6bff"></button>
       <button class="sw" type="button" data-col="#ff8a2a" aria-pressed="false" aria-label="Orange" style="background:#ff8a2a"></button>
     </div>
   </div>
+  <div class="controls">
+    <button id="openBtn" type="button">Démonter</button>
+    <button id="xrayBtn" type="button" aria-pressed="false">Voir le mécanisme</button>
+    <button id="fireBtn" type="button">Tester le tir</button>
+  </div>
   <p class="msg" id="msg" aria-live="polite"></p>
 
   <dl class="specs">
-    <div><dt>Longueur</dt><dd id="lenVal">17,2 cm <small>sans coque</small></dd></div>
-    <div><dt>Épaisseur</dt><dd id="widVal">20 mm <small>noyau seul</small></dd></div>
-    <div><dt>Coque</dt><dd>2 plaques <small>174 × 53 mm, 4 mm</small></dd></div>
-    <div><dt>Long canon</dt><dd>150 mm <small>imprimé debout</small></dd></div>
+    <div><dt>Longueur</dt><dd>49 cm</dd></div>
+    <div><dt>Vis</dt><dd>6 <small>imprimées, zéro métal</small></dd></div>
+    <div><dt>Caches de crosse</dt><dd>3 styles <small>1 vis à enlever</small></dd></div>
+    <div><dt>Poignée</dt><dd id="gripVal">M <small>33 × 29 mm</small></dd></div>
   </dl>
 </div>
 
@@ -111,12 +126,11 @@ button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); bac
 </script>
 <script>
 (() => {
-  const stage = document.getElementById('stage');
-  const msg = document.getElementById('msg');
-  const say = t => { msg.textContent = t; };
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const say = t => { $('msg').textContent = t; };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!window.THREE || !window.SNIPER_PARTS) { document.getElementById('loading').textContent = "La 3D n'a pas pu se charger."; return; }
-  document.getElementById('loading').remove();
+  if (!window.THREE || !window.SNIPER_PARTS) { $('loading').textContent = "La 3D n'a pas pu se charger."; return; }
 
   // ---------- scène ----------
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -129,54 +143,101 @@ button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); bac
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
-  camera.position.set(1.4, 2.4, 9.5);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.target.set(2.6, 0.1, 0);
   controls.enableDamping = true; controls.enablePan = false;
-  controls.minDistance = 3; controls.maxDistance = 20;
-  controls.update();
+  controls.minDistance = 3; controls.maxDistance = 60;
 
-  scene.add(new THREE.HemisphereLight(0xdfefff, 0x0b1220, 0.75));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-  sun.position.set(3, 8, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -6, right: 10, top: 6, bottom: -6, near: 1, far: 30 });
+  scene.add(new THREE.HemisphereLight(0xe6f2ff, 0x1a2436, 1.0));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.25);
+  sun.position.set(3, 8, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 1, far: 30 });
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x4aa8ff, 0.9); rim.position.set(-6, 3, -6); scene.add(rim);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(12, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
-  ground.rotation.x = -Math.PI / 2; ground.position.set(3, -2.1, 0); ground.receiveShadow = true; scene.add(ground);
-  const grid = new THREE.GridHelper(24, 24, 0x38c8ff, 0x1c3a66);
-  grid.position.set(3, -2.09, 0); grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+  const rim = new THREE.DirectionalLight(0x4aa8ff, 1.0); rim.position.set(-6, 3, -6); scene.add(rim);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.ShadowMaterial({ opacity: 0.35 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, -2.3, 0); ground.receiveShadow = true; scene.add(ground);
+  const grid = new THREE.GridHelper(32, 32, 0x38c8ff, 0x1c3a66);
+  grid.position.set(0, -2.29, 0); grid.material.transparent = true; grid.material.opacity = 0.3; scene.add(grid);
 
   // ---------- pièces (vraies géométries des fichiers STL) ----------
   const S = 0.02;                     // 1 mm = 0,02 unité
-  const model = new THREE.Group(); model.scale.setScalar(S); scene.add(model);
+  const model = new THREE.Group(); model.scale.setScalar(S); model.position.set(-1.95, -0.45, 0); scene.add(model);
   const col = h => new THREE.Color(h).convertSRGBToLinear();
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x0b1220, transparent: true, opacity: 0.35 });
-  function makePart(name, color, opts = {}) {
-    const b64 = window.SNIPER_PARTS[name];
-    const bin = atob(b64), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const u16 = b64 => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Uint16Array(a.buffer); };
+
+  // normales lisses sur les surfaces courbes, arêtes nettes au-delà de 30°
+  function geometry(d) {
+    const v = u16(d.v), ix = u16(d.i), n = ix.length, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), fn = new Float32Array(n);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = v[ix[i] * 3 + k] / 100 + d.o[k];
+    const at = Array.from({ length: v.length / 3 }, () => []);
+    for (let f = 0; f < n; f += 3) {
+      const p = f * 3, ax = pos[p + 3] - pos[p], ay = pos[p + 4] - pos[p + 1], az = pos[p + 5] - pos[p + 2], bx = pos[p + 6] - pos[p], by = pos[p + 7] - pos[p + 1], bz = pos[p + 8] - pos[p + 2];
+      fn[f] = ay * bz - az * by; fn[f + 1] = az * bx - ax * bz; fn[f + 2] = ax * by - ay * bx;   // longueur = 2 x aire
+      for (let c = 0; c < 3; c++) at[ix[f + c]].push(f);
+    }
+    for (let f = 0; f < n; f += 3) {
+      const l = Math.hypot(fn[f], fn[f + 1], fn[f + 2]) || 1;
+      for (let c = 0; c < 3; c++) {
+        let x = 0, y = 0, z = 0;
+        for (const g of at[ix[f + c]]) {
+          const m = Math.hypot(fn[g], fn[g + 1], fn[g + 2]) || 1;
+          if ((fn[f] * fn[g] + fn[f + 1] * fn[g + 1] + fn[f + 2] * fn[g + 2]) / (l * m) > 0.866) { x += fn[g]; y += fn[g + 1]; z += fn[g + 2]; }
+        }
+        const q = Math.hypot(x, y, z) || 1, o = (f + c) * 3;
+        nor[o] = x / q; nor[o + 1] = y / q; nor[o + 2] = z / q;
+      }
+    }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bytes.buffer), 3));
-    geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({ color: col(color), roughness: opts.rough ?? 0.45, metalness: 0.05, emissive: col(opts.glow ?? 0x000000), emissiveIntensity: opts.glow ? 0.6 : 0 });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), edgeMat));
-    const g = new THREE.Group(); g.add(mesh); model.add(g);
-    return g;
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    return geo;
   }
-  const core   = [makePart('a_noyau_g', 0x9aa6b8), makePart('a_noyau_d', 0x9aa6b8)];
-  const piston = makePart('a_piston', 0x38c8ff, { glow: 0x1a7fff });
-  const trig   = makePart('a_gachette', 0x2a303b);
-  const latch  = makePart('a_loquet', 0xff8a2a);
-  const spring = makePart('a_ressort', 0x39e07a);
-  const shellL = makePart('a_coque_g', 0xf2f4f7, { rough: 0.3 });
-  const shellR = makePart('a_coque_d', 0xf2f4f7, { rough: 0.3 });
-  const tilesL = makePart('a_carres_g', 0x2f6bff, { glow: 0x1f5bff });
-  const tilesR = makePart('a_carres_d', 0x2f6bff, { glow: 0x1f5bff });
-  const barrel = makePart('a_canon', 0xf2f4f7, { rough: 0.3 });
-  const shellMats = [shellL, shellR, barrel].map(g => g.children[0].material);
+
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: col(c), roughness: o.rough ?? 0.5, metalness: 0.05, emissive: col(o.glow ?? 0x000000), emissiveIntensity: o.glow ? 0.6 : 0 });
+  const M = {
+    shell: mat('#2b313c'), core: mat(0x9aa6b8), red: mat(0xe0262e), screw: mat(0xf2a900, { glow: 0x5a3c00 }),
+    piston: mat(0x38c8ff, { glow: 0x1a7fff }), trig: mat(0x4a5262), latch: mat(0xff8a2a), spring: mat(0x39e07a),
+  };
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x8fb4e6, transparent: true, opacity: 0.22 });
+  const parts = {};
+  function part(name, m) {            // construite à la première utilisation
+    if (parts[name]) return parts[name];
+    const mesh = new THREE.Mesh(geometry(SNIPER_PARTS[name]), m);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    if (m !== M.screw) mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 35), edgeMat));
+    model.add(mesh);
+    return parts[name] = mesh;
+  }
+
+  // Démontage : décalage (mm) de chaque pièce, et à quel moment elle part (0 = début, 1 = fin)
+  const OUT = {
+    vis_coque: [0, 0, 150, 0, .35], vis_cache: [0, 0, 150, 0, .35], vis_poignee: [0, 0, 150, 0, .35],
+    monture: [95, 30, 0, .15, .6], lunette: [95, 30, 0, .15, .6], disques: [95, 30, 0, .15, .6],
+    garde_g: [0, 0, 62, .45, .85], garde_d: [0, 0, -62, .45, .85], canon: [75, 0, 0, .45, .85],
+    crosse_g: [-35, 0, 62, .45, .85], crosse_d: [-35, 0, -62, .45, .85],
+    noyau_g: [0, 0, 20, .7, 1], noyau_d: [0, 0, -20, .7, 1],
+  };
+  const FIXED = { noyau_g: M.core, noyau_d: M.core, piston: M.piston, gachette: M.trig, loquet: M.latch, ressort: M.spring,
+    garde_g: M.shell, garde_d: M.shell, crosse_g: M.shell, crosse_d: M.shell, canon: M.shell, monture: M.shell, lunette: M.shell,
+    disques: M.red, vis_coque: M.screw, vis_cache: M.screw, vis_poignee: M.screw };
+  Object.entries(FIXED).forEach(([n, m]) => part(n, m));
+
+  // Les pièces rouges vont par deux (gauche + droite) : on les sépare pour qu'elles suivent leur côté.
+  function sides(name, m) {
+    if (parts[name + '_g']) return;
+    const g = geometry(SNIPER_PARTS[name]), p = g.attributes.position.array, q = g.attributes.normal.array;
+    for (const [s, sign] of [['_g', 1], ['_d', -1]]) {
+      const P = [], N = [];
+      for (let i = 0; i < p.length; i += 9) if (p[i + 2] * sign > 0) for (let k = 0; k < 9; k++) { P.push(p[i + k]); N.push(q[i + k]); }
+      const h = new THREE.BufferGeometry();
+      h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); h.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+      const mesh = new THREE.Mesh(h, m); mesh.castShadow = mesh.receiveShadow = true; model.add(mesh); parts[name + s] = mesh;
+    }
+  }
+  ['boutons', 'ecailles'].forEach(n => { sides(n, M.red); OUT[n + '_g'] = OUT.garde_g; OUT[n + '_d'] = OUT.garde_d; });
+  sides('pouce', M.red); OUT.pouce_g = OUT.crosse_g; OUT.pouce_d = OUT.crosse_d;
+
+  const INLAYS = { rouge: ['talon', 'cadre'], carres: ['talon', 'carres'], nid: ['talon'] };
+  const GRIPS = { S: '29 × 25 mm', M: '33 × 29 mm', L: '37 × 35 mm' };
 
   // fléchette (illustration) et élastiques
   const dart = new THREE.Group();
@@ -186,101 +247,131 @@ button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); bac
   tip.rotation.z = -Math.PI / 2; tip.position.x = 67; dart.add(tip);
   dart.position.set(62.5, 26, 0); model.add(dart);
   const bandMat = new THREE.MeshStandardMaterial({ color: col(0xff3355), emissive: col(0xff3355), emissiveIntensity: 0.5 });
-  const bands = [-4, 4].map(z => { const m = new THREE.Mesh(new THREE.BufferGeometry(), bandMat); m.userData.z = z; model.add(m); return m; });
-
-  // centre du modèle
-  model.position.set(-1.3, -0.5, 0);
+  const bandGeo = new THREE.CylinderGeometry(1.2, 1.2, 1, 8);
+  const bands = [-4, 4].map(z => { const m = new THREE.Mesh(bandGeo, bandMat); m.rotation.z = Math.PI / 2; m.position.set(0, 42, z); model.add(m); return m; });
 
   // ---------- état ----------
-  let shellK = 0, pistonX = 0, trigA = 0, latchY = 0, dartX = 0, busy = false, xray = false, shellOn = false;
+  let style = 'rouge', grip = 'M', K = 0, cv = 0, gv = 0, pistonX = 0, trigA = 0, latchY = 0, dartX = 0, busy = false, xray = false, open = false;
   const tweens = [];
-  const tween = (ms, fn, done, ease = p => p) => tweens.push({ t0: performance.now(), ms: reduce ? 1 : ms, fn, done, ease });
+  const tween = (ms, fn, ease = p => p) => new Promise(done => tweens.push({ t0: performance.now(), ms: reduce ? 1 : ms, fn, done, ease }));
   const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-  const easeIn = p => p * p;
+  const phase = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+  const PIVOT = new THREE.Vector3(35, 14, 0), Z = new THREE.Vector3(0, 0, 1);
 
-  const PIVOT = new THREE.Vector3(35, 14, 0);
+  function mountCover() {
+    part(`cache_${style}_g`, M.shell); part(`cache_${style}_d`, M.shell);
+    INLAYS[style].forEach(n => sides(n, M.red));
+    for (const s in INLAYS) for (const e of ['_g', '_d']) if (parts[`cache_${s}${e}`]) parts[`cache_${s}${e}`].visible = s === style;
+    ['talon', 'cadre', 'carres'].forEach(n => ['_g', '_d'].forEach(e => { if (parts[n + e]) parts[n + e].visible = INLAYS[style].includes(n); }));
+  }
+  function mountGrip() {
+    part('poignee_' + grip, M.shell);
+    for (const g in GRIPS) if (parts['poignee_' + g]) parts['poignee_' + g].visible = g === grip;
+    $('gripVal').innerHTML = `${grip} <small>${GRIPS[grip]}</small>`;
+  }
+
   function apply() {
-    const out = 1 - shellK;
-    shellL.position.set(0, 0, 70 * out); tilesL.position.copy(shellL.position);
-    shellR.position.set(0, 0, -70 * out); tilesR.position.copy(shellR.position);
-    barrel.position.set(160 * out, 0, 0);
-    [shellL, shellR, tilesL, tilesR, barrel].forEach(g => g.visible = shellK > 0.001);
-    piston.position.x = pistonX;
-    // la gâchette tourne autour de son axe
-    trig.position.set(0, 0, 0); trig.rotation.z = -trigA;
-    trig.position.copy(PIVOT).sub(PIVOT.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), -trigA));
-    latch.position.y = -latchY;
+    model.position.y = -0.45 + 1.7 * K;   // la poignée descend sans passer sous le sol
+    for (const n in OUT) { const [x, y, z, a, b] = OUT[n], k = phase(K, a, b); parts[n].position.set(x * k, y * k, z * k); }
+    parts.vis_cache.position.z += 60 * phase(cv, 0, .4);
+    parts.vis_poignee.position.z += 60 * phase(gv, 0, .4);
+    // cache : 3 mm vers le bas pour décrocher, puis vers l'extérieur
+    const kc = phase(K, .2, .65), down = -3 * Math.max(phase(cv, .35, .55), phase(K, .15, .25)), side = 100 * kc + 55 * phase(cv, .55, 1);
+    for (const [e, s] of [['_g', 1], ['_d', -1]]) for (const n of ['cache_' + style, ...INLAYS[style]]) parts[n + e].position.set(-35 * phase(K, .45, .85), down, s * side);
+    // poignée : elle glisse vers le bas, dans l'axe du noyau
+    const dg = 82 * Math.max(phase(K, .3, .8), phase(gv, .35, 1));
+    parts['poignee_' + grip].position.set(-0.083 * dg, -0.9965 * dg, 0);
+    // mécanisme
+    parts.piston.position.x = pistonX;
+    parts.gachette.rotation.z = -trigA;
+    parts.gachette.position.copy(PIVOT).sub(PIVOT.clone().applyAxisAngle(Z, -trigA));
+    parts.loquet.position.y = -latchY;
     dart.position.x = 62.5 + dartX;
-    // élastiques : du trou du piston jusqu'à la vis d'accroche
-    bands.forEach(b => {
-      const a = new THREE.Vector3(56 - 28 + pistonX, 42, b.userData.z), c = new THREE.Vector3(150, 42, b.userData.z);
-      b.geometry.dispose();
-      b.geometry = new THREE.TubeGeometry(new THREE.LineCurve3(a, c), 1, 1.2, 8, false);
-    });
-    const len = shellK > 0.5 ? '32 cm' : '17,2 cm';
-    document.getElementById('lenVal').innerHTML = shellK > 0.5 ? '32 cm <small>avec la coque</small>' : '17,2 cm <small>sans coque</small>';
-    document.getElementById('widVal').innerHTML = shellK > 0.5 ? '28 mm <small>noyau + coque</small>' : '20 mm <small>noyau seul</small>';
-    document.getElementById('badge').textContent = shellK > 0.5 ? `Sniper S-3 complet · ${len}` : `Mini sniper · ${len}`;
+    const a = 28 + pistonX;
+    bands.forEach(b => { b.scale.y = 150 - a; b.position.x = (150 + a) / 2; });
   }
 
   // ---------- commandes ----------
-  const shellBtn = document.getElementById('shellBtn');
-  shellBtn.addEventListener('click', () => {
-    if (busy) return;
-    busy = true; shellOn = !shellOn;
-    const from = shellK, to = shellOn ? 1 : 0;
-    shellBtn.textContent = shellOn ? 'Enlever la coque' : 'Mettre la coque';
-    say(shellOn ? 'La coque se pose sur le mini sniper…' : 'On enlève la coque…');
-    tween(1300, p => { shellK = from + (to - from) * p; }, () => {
-      busy = false;
-      say(shellOn ? 'Coque installée : 2 plaques, 6 carrés bleus et le long canon. Le sniper fait 32 cm.' : 'Voici le mini sniper tout fin, sans sa coque.');
+  const press = (sel, el) => document.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === el));
+  const once = fn => async (...a) => { if (busy) return; busy = true; try { await fn(...a); } finally { busy = false; } };
+
+  const COVER_MSG = { rouge: "Cache rouge : la crosse ouverte, comme à l'origine.", carres: 'Cache carrés : les 3 □□□ du dessin.', nid: "Cache nid d'abeille : léger et ajouré." };
+  document.querySelectorAll('[data-cache]').forEach(b => b.addEventListener('click', once(async () => {
+    if (b.dataset.cache === style) return;
+    press('[data-cache]', b); say('Une vis à enlever, le cache glisse vers le bas et sort…');
+    await tween(800, p => { cv = p; }, easeInOut);
+    style = b.dataset.cache; mountCover();
+    await tween(800, p => { cv = 1 - p; }, easeInOut);
+    say(COVER_MSG[style]);
+  })));
+  document.querySelectorAll('[data-grip]').forEach(b => b.addEventListener('click', once(async () => {
+    if (b.dataset.grip === grip) return;
+    press('[data-grip]', b); say('Une vis à enlever, la poignée glisse vers le bas…');
+    await tween(700, p => { gv = p; }, easeInOut);
+    grip = b.dataset.grip; mountGrip();
+    await tween(700, p => { gv = 1 - p; }, easeInOut);
+    say(`Poignée ${grip} : ${GRIPS[grip]}.`);
+  })));
+
+  $('openBtn').addEventListener('click', once(async () => {
+    open = !open;
+    $('openBtn').textContent = open ? 'Remonter' : 'Démonter';
+    say(open ? 'Les 6 vis dorées sortent en premier…' : 'On remonte tout, les vis en dernier…');
+    dart.visible = !open;
+    const from = K, to = open ? 1 : 0;
+    let zoom = 1;                     // la caméra recule pour que toutes les pièces tiennent dans l'image
+    await tween(2600, p => {
+      K = from + (to - from) * p;
+      const z = open ? 1 + 0.75 * p : 1 / (1 + 0.75 * p);
+      camera.position.sub(controls.target).multiplyScalar(z / zoom).add(controls.target); zoom = z;
     }, easeInOut);
+    say(open ? 'Voilà toutes les pièces. Il n\'y a que 6 vis : des pions, des crochets et un rail font le reste.' : 'Remonté, prêt à tirer.');
+  }));
+
+  $('xrayBtn').addEventListener('click', () => {
+    xray = !xray; $('xrayBtn').setAttribute('aria-pressed', xray);
+    [M.core, M.shell, M.red].forEach(m => { m.transparent = xray; m.opacity = xray ? 0.16 : 1; m.depthWrite = !xray; m.needsUpdate = true; });
+    say(xray ? 'On voit à travers : le piston bleu, les élastiques rouges, la gâchette, le loquet orange, le ressort vert et les vis dorées.' : '');
   });
 
-  const xrayBtn = document.getElementById('xrayBtn');
-  xrayBtn.addEventListener('click', () => {
-    xray = !xray; xrayBtn.setAttribute('aria-pressed', xray);
-    const solid = [...core, shellL, shellR, barrel];
-    solid.forEach(g => { const m = g.children[0].material; m.transparent = xray; m.opacity = xray ? 0.18 : 1; m.depthWrite = !xray; });
-    say(xray ? "On voit à travers : le piston bleu, les élastiques rouges, la gâchette, le loquet orange et le ressort vert." : '');
-  });
-
-  document.getElementById('fireBtn').addEventListener('click', () => {
-    if (busy) return;
-    busy = true; say('Gâchette… pioum !');
-    const trackLen = shellK > 0.5 ? 340 : 180;
-    tween(160, p => { trigA = 0.3 * p; latchY = 6 * p; }, () => {
-      tween(150, p => { pistonX = 48 * p; dartX = 42 * p; }, () => {
-        tween(500, p => { dartX = 42 + trackLen * p; }, () => {
-          dart.visible = false;
-          // on réarme : le Y revient en arrière, la gâchette et le loquet remontent
-          tween(700, p => { pistonX = 48 * (1 - p); trigA = 0.3 * (1 - p); latchY = 6 * (1 - p); }, () => {
-            dartX = 0; dart.visible = true;
-            tween(250, () => {}, () => { busy = false; say('Réarmé, une nouvelle fléchette est chargée.'); });
-          }, easeInOut);
-        });
-      }, easeIn);
-    });
-  });
+  $('fireBtn').addEventListener('click', once(async () => {
+    if (open) { say("Remonte le sniper d'abord !"); return; }
+    say('Gâchette… pioum !');
+    await tween(160, p => { trigA = 0.3 * p; latchY = 6 * p; });
+    await tween(150, p => { pistonX = 48 * p; dartX = 42 * p; }, p => p * p);
+    await tween(500, p => { dartX = 42 + 420 * p; });
+    dart.visible = false;
+    // on réarme : le Y revient en arrière, la gâchette et le loquet remontent
+    await tween(700, p => { pistonX = 48 * (1 - p); trigA = 0.3 * (1 - p); latchY = 6 * (1 - p); }, easeInOut);
+    dartX = 0; dart.visible = true;
+    say('Réarmé, une nouvelle fléchette est chargée.');
+  }));
 
   document.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', x === b));
-    shellMats.forEach(m => m.color.copy(col(b.dataset.col)));
-    say(`Coque en ${b.getAttribute('aria-label').toLowerCase()} : imprime les plaques et le canon avec ce filament.`);
+    press('.sw', b); M.shell.color.copy(col(b.dataset.col));
+    say(`Coque en ${b.getAttribute('aria-label').toLowerCase()} : imprime la coque avec ce filament.`);
   }));
 
   // ---------- boucle ----------
+  let framed = false;
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.fov = w < 560 ? 54 : 36; camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (!framed) {                    // tout le sniper tient dans la largeur, même sur téléphone
+      framed = true;
+      const d = Math.min(30, Math.max(8.5, 5.6 / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect)));
+      camera.position.set(-0.28 * d, 0.24 * d, 0.93 * d); controls.target.set(0, 0, 0); controls.update();
+    }
   }
+  mountCover(); mountGrip(); $('loading').remove();
   new ResizeObserver(resize).observe(stage); resize();
   function loop(now) {
     for (let i = tweens.length - 1; i >= 0; i--) {
-      const t = tweens[i], p = Math.min(1, (now - t.t0) / t.ms);
+      const t = tweens[i], p = Math.min(1, Math.max(0, (now - t.t0) / t.ms));
       t.fn(t.ease(p));
-      if (p >= 1) { tweens.splice(i, 1); t.done && t.done(); }
+      if (p >= 1) { tweens.splice(i, 1); t.done(); }
     }
     apply();
     controls.update();
@@ -288,6 +379,6 @@ button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); bac
     requestAnimationFrame(loop);
   }
   apply(); requestAnimationFrame(loop);
-  window.__coque = { controls };
+  window.__coque = { controls, camera, scene, renderer, grid, ground, state: () => ({ style, grip, K, cv, gv, busy }) };
 })();
 </script>
